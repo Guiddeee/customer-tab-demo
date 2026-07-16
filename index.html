@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retrodio — Customer Portal Demo (VENIO-33157)</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #f0f3f8;
+    --text: #1f2937;
+    --text-2: #6b7280;
+    --border: #e5e7eb;
+    --primary: #4f46e5;
+    --primary-soft: #eef2ff;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --code-bg: #eef2f7;
+    --shadow: 0 1px 3px rgba(16,24,40,.08), 0 4px 12px rgba(16,24,40,.05);
+  }
+  [data-theme="dark"] {
+    --bg: #0f1420;
+    --surface: #1a2233;
+    --surface-2: #212b40;
+    --text: #e5e9f0;
+    --text-2: #94a3b8;
+    --border: #2c3850;
+    --primary: #818cf8;
+    --primary-soft: #27304d;
+    --ok: #34d399;
+    --ok-soft: #123328;
+    --warn: #fbbf24;
+    --warn-soft: #3a2c10;
+    --code-bg: #141b2b;
+    --shadow: 0 1px 3px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.3);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", "Sarabun", -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh;
+    transition: background .3s, color .3s;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 17px;
+  }
+  .brand { font-size: 17px; font-weight: 700; }
+  .brand small { display: block; font-size: 11px; font-weight: 400; color: var(--text-2); }
+  .topbar .spacer { flex: 1; }
+  .chip {
+    font-size: 12px; padding: 4px 12px; border-radius: 99px;
+    background: var(--primary-soft); color: var(--primary); font-weight: 600;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 26px 22px 60px; }
+
+  .banner {
+    background: linear-gradient(120deg, var(--primary-soft), transparent);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px 24px; margin-bottom: 22px;
+  }
+  .banner h1 { font-size: 21px; margin-bottom: 4px; }
+  .banner p { color: var(--text-2); font-size: 14px; }
+
+  .grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px; box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-2); margin-bottom: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+
+  table.params { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.params th, table.params td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.params th { color: var(--text-2); font-weight: 600; font-size: 12px; }
+  table.params tr:last-child td { border-bottom: none; }
+  code, .mono { font-family: Consolas, "Cascadia Code", monospace; }
+  td code { background: var(--code-bg); padding: 2px 7px; border-radius: 6px; font-size: 12.5px; word-break: break-all; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .url-box {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 15px; font-size: 12.5px;
+    word-break: break-all; line-height: 1.75;
+  }
+  .url-box .k { color: var(--primary); font-weight: 700; }
+  .url-box .v { color: var(--ok); }
+  .url-box .new { outline: 2px solid var(--warn); outline-offset: 1px; border-radius: 4px; padding: 0 2px; }
+
+  .cust-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px;
+  }
+  .cust-head .nm { font-size: 17px; font-weight: 700; }
+  .cust-head .sub { font-size: 13px; color: var(--text-2); }
+  .kv { display: grid; grid-template-columns: 130px 1fr; gap: 7px 10px; font-size: 13.5px; }
+  .kv .k { color: var(--text-2); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow);
+  }
+  .stat .lbl { font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+  .stat .val { font-size: 22px; font-weight: 800; }
+  .stat .trend { font-size: 12px; color: var(--ok); margin-top: 4px; }
+
+  table.docs { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.docs th { text-align: left; font-size: 12px; color: var(--text-2); padding: 8px; border-bottom: 1px solid var(--border); }
+  table.docs td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+  table.docs tr:last-child td { border-bottom: none; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .pill.paid { background: var(--ok-soft); color: var(--ok); }
+  .pill.due { background: var(--warn-soft); color: var(--warn); }
+
+  .try { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .try button {
+    font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    padding: 7px 14px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  }
+  .try button:hover { border-color: var(--primary); color: var(--primary); }
+  .note { font-size: 12px; color: var(--text-2); margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">R</div>
+    <div class="brand">Retrodio <small id="t-tagline">Customer Portal</small></div>
+    <div class="spacer"></div>
+    <span class="chip" id="chip-theme"></span>
+    <span class="chip" id="chip-lang"></span>
+  </div>
+
+  <div class="wrap">
+    <div class="banner">
+      <h1 id="t-welcome"></h1>
+      <p id="t-welcome-sub"></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span><span id="t-url-title"></span></h2>
+      <div class="url-box" id="url-box"></div>
+      <div class="try" id="try-btns"></div>
+      <div class="note" id="t-url-note"></div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2><span class="dot"></span><span id="t-param-title"></span></h2>
+          <table class="params">
+            <thead><tr><th>Parameter</th><th id="th-received"></th><th id="th-status"></th></tr></thead>
+            <tbody id="param-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2><span class="dot"></span><span id="t-doc-title"></span></h2>
+          <table class="docs">
+            <thead><tr><th id="th-doc"></th><th id="th-date"></th><th id="th-amount"></th><th id="th-st"></th></tr></thead>
+            <tbody id="doc-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="stats">
+          <div class="stat"><div class="lbl" id="s1l"></div><div class="val" id="s1v"></div><div class="trend" id="s1t"></div></div>
+          <div class="stat"><div class="lbl" id="s2l"></div><div class="val" id="s2v"></div><div class="trend" id="s2t"></div></div>
+          <div class="stat"><div class="lbl" id="s3l"></div><div class="val" id="s3v"></div><div class="trend" id="s3t"></div></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="dot"></span><span id="t-cust-title"></span></h2>
+          <div class="cust-head">
+            <div class="avatar" id="cust-avatar">?</div>
+            <div>
+              <div class="nm" id="cust-name"></div>
+              <div class="sub" id="cust-sub"></div>
+            </div>
+          </div>
+          <div class="kv" id="cust-kv"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var SUPPORTED_THEMES = ['light', 'dark'];
+  var SUPPORTED_LANGS = ['en', 'th'];
+  var DEFAULT_THEME = 'light';
+  var DEFAULT_LANG = 'en';
+
+  var q = new URLSearchParams(location.search);
+  // Real keys appended by Venio: CustomerCode, token, taxId, theme, lang
+  // (lookup is case-insensitive so legacy casing still works)
+  function getParam(name) {
+    var found = null;
+    q.forEach(function (v, k) { if (found === null && k.toLowerCase() === name.toLowerCase()) found = v; });
+    return found;
+  }
+  var raw = {
+    token: getParam('token'),
+    customercode: getParam('CustomerCode'),
+    taxid: getParam('taxId'),
+    theme: getParam('theme'),
+    lang: getParam('lang')
+  };
+
+  // Resolve theme/lang with fallback (invalid or missing → default), per AC of VENIO-33157
+  function resolve(value, supported, def) {
+    if (value === null || value === '') return { value: def, status: 'missing' };
+    var v = value.trim().toLowerCase();
+    if (supported.indexOf(v) >= 0) return { value: v, status: 'ok' };
+    return { value: def, status: 'invalid' };
+  }
+  var theme = resolve(raw.theme, SUPPORTED_THEMES, DEFAULT_THEME);
+  var lang = resolve(raw.lang, SUPPORTED_LANGS, DEFAULT_LANG);
+
+  document.documentElement.setAttribute('data-theme', theme.value);
+  document.documentElement.setAttribute('lang', lang.value);
+
+  var custName = { en: 'Siam Trading Co., Ltd.', th: 'บริษัท สยามเทรดดิ้ง จำกัด' };
+
+  var T = {
+    en: {
+      tagline: 'Customer Portal',
+      welcome: 'Welcome back 👋',
+      welcomeSub: 'This external site was opened from the Venio Customer Tab. It reads every parameter appended to the link and renders accordingly.',
+      urlTitle: 'Link opened by Venio Customer Tab',
+      urlNote: 'Venio appends CustomerCode, token and taxId as before, plus the new theme and lang parameters (VENIO-33157). Query string contains no stray spaces around "=" or "&". Highlighted parts are the new parameters — try the buttons above to reload this page with different values.',
+      paramTitle: 'Received parameters',
+      thReceived: 'Received value', thStatus: 'Applied as',
+      stOk: 'valid', stMissing: 'not sent → default', stInvalid: 'unsupported → fallback',
+      docTitle: 'Recent invoices',
+      thDoc: 'Document', thDate: 'Date', thAmount: 'Amount', thSt: 'Status',
+      paid: 'Paid', due: 'Due',
+      custTitle: 'Customer profile (matched by CustomerCode + taxId)',
+      custSub: 'Verified via token',
+      s1l: 'Open orders', s2l: 'Outstanding', s3l: 'YTD purchases',
+      s1t: '+2 this week', s2t: '1 invoice due', s3t: '+12% vs last year',
+      kv: { code: 'Customer code', tax: 'Tax ID', tier: 'Tier', tierV: 'Gold', owner: 'Account owner', ownerV: 'Somchai P.', since: 'Customer since' },
+      dateFmt: 'en-GB'
+    },
+    th: {
+      tagline: 'พอร์ทัลลูกค้า',
+      welcome: 'ยินดีต้อนรับกลับมา 👋',
+      welcomeSub: 'เว็บไซต์ภายนอกนี้ถูกเปิดจาก Customer Tab ของ Venio โดยอ่านค่า parameter ทั้งหมดที่ถูก append มากับลิงก์ แล้วแสดงผลตามค่านั้น',
+      urlTitle: 'ลิงก์ที่ Venio Customer Tab เปิดมา',
+      urlNote: 'Venio ส่ง CustomerCode, token และ taxId เหมือนเดิม พร้อม parameter ใหม่ theme และ lang (VENIO-33157) โดย query string ไม่มีช่องว่างแทรกรอบ "=" หรือ "&" — ส่วนที่ไฮไลต์คือ parameter ใหม่ ลองกดปุ่มด้านบนเพื่อโหลดหน้านี้ใหม่ด้วยค่าอื่น',
+      paramTitle: 'Parameter ที่ได้รับ',
+      thReceived: 'ค่าที่ได้รับ', thStatus: 'ผลที่นำไปใช้',
+      stOk: 'ถูกต้อง', stMissing: 'ไม่ได้ส่งมา → ใช้ค่า default', stInvalid: 'ไม่รองรับ → fallback',
+      docTitle: 'ใบแจ้งหนี้ล่าสุด',
+      thDoc: 'เอกสาร', thDate: 'วันที่', thAmount: 'ยอดเงิน', thSt: 'สถานะ',
+      paid: 'ชำระแล้ว', due: 'ค้างชำระ',
+      custTitle: 'ข้อมูลลูกค้า (จับคู่จาก CustomerCode + taxId)',
+      custSub: 'ยืนยันตัวตนผ่าน token',
+      s1l: 'ออเดอร์ที่เปิดอยู่', s2l: 'ยอดค้างชำระ', s3l: 'ยอดซื้อปีนี้',
+      s1t: '+2 สัปดาห์นี้', s2t: 'ค้าง 1 ใบแจ้งหนี้', s3t: '+12% จากปีก่อน',
+      kv: { code: 'รหัสลูกค้า', tax: 'เลขผู้เสียภาษี', tier: 'ระดับลูกค้า', tierV: 'โกลด์', owner: 'ผู้ดูแล', ownerV: 'สมชาย พ.', since: 'เป็นลูกค้าตั้งแต่' },
+      dateFmt: 'th-TH'
+    }
+  };
+  var t = T[lang.value];
+
+  function set(id, text) { document.getElementById(id).textContent = text; }
+  set('t-tagline', t.tagline);
+  set('t-welcome', t.welcome);
+  set('t-welcome-sub', t.welcomeSub);
+  set('t-url-title', t.urlTitle);
+  set('t-url-note', t.urlNote);
+  set('t-param-title', t.paramTitle);
+  set('th-received', t.thReceived);
+  set('th-status', t.thStatus);
+  set('t-doc-title', t.docTitle);
+  set('th-doc', t.thDoc); set('th-date', t.thDate); set('th-amount', t.thAmount); set('th-st', t.thSt);
+  set('t-cust-title', t.custTitle);
+  set('s1l', t.s1l); set('s2l', t.s2l); set('s3l', t.s3l);
+  set('s1t', t.s1t); set('s2t', t.s2t); set('s3t', t.s3t);
+  set('s1v', '8'); set('s2v', '฿46,200'); set('s3v', '฿1.28M');
+
+  set('chip-theme', 'theme: ' + theme.value + (theme.status !== 'ok' ? ' (default)' : ''));
+  set('chip-lang', 'lang: ' + lang.value + (lang.status !== 'ok' ? ' (default)' : ''));
+
+  // ---- URL display with highlighted new params ----
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  var base = location.origin === 'null' ? location.pathname.split('/').pop() : location.origin + location.pathname;
+  var parts = [];
+  q.forEach(function (v, k) {
+    var isNew = (k === 'theme' || k === 'lang');
+    parts.push((isNew ? '<span class="new">' : '') +
+      '<span class="k">' + esc(k) + '</span>=<span class="v">' + esc(v) + '</span>' +
+      (isNew ? '</span>' : ''));
+  });
+  document.getElementById('url-box').innerHTML =
+    esc(base) + (parts.length ? '?' + parts.join('&') : '<i>(no query string)</i>');
+
+  // ---- Parameter table ----
+  var statusLabel = { ok: t.stOk, missing: t.stMissing, invalid: t.stInvalid };
+  function maskToken(v) { return v.length > 12 ? v.slice(0, 8) + '…' + v.slice(-4) : v; }
+  var rows = [
+    { name: 'CustomerCode', legacy: true, raw: raw.customercode, applied: raw.customercode || '—', st: raw.customercode ? 'ok' : 'missing', display: raw.customercode },
+    { name: 'token', legacy: true, raw: raw.token, applied: raw.token ? maskToken(raw.token) : '—', st: raw.token ? 'ok' : 'missing', display: raw.token ? maskToken(raw.token) : null },
+    { name: 'taxId', legacy: true, raw: raw.taxid, applied: raw.taxid || '—', st: raw.taxid ? 'ok' : 'missing', display: raw.taxid },
+    { name: 'theme', legacy: false, raw: raw.theme, applied: theme.value, st: theme.status, display: raw.theme },
+    { name: 'lang', legacy: false, raw: raw.lang, applied: lang.value, st: lang.status, display: raw.lang }
+  ];
+  var tbody = document.getElementById('param-rows');
+  rows.forEach(function (r) {
+    var tr = document.createElement('tr');
+    var recv = r.display !== null && r.display !== undefined && r.raw !== null
+      ? '<code>' + esc(r.display) + '</code>' : '<span style="color:var(--text-2)">—</span>';
+    var badge = r.st === 'ok'
+      ? '<span class="badge ok">' + esc(statusLabel.ok) + '</span>'
+      : '<span class="badge warn">' + esc(statusLabel[r.st]) + ' → <b>' + esc(String(r.applied)) + '</b></span>';
+    tr.innerHTML = '<td><code>' + r.name + '</code>' + (r.legacy ? '' : ' <span class="badge ok">NEW</span>') + '</td>' +
+      '<td>' + recv + '</td><td>' + badge + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  // ---- Customer card ----
+  var code = raw.customercode || 'C-000000';
+  var name = custName[lang.value];
+  set('cust-name', name);
+  set('cust-sub', t.custSub + (raw.token ? ' ✓' : ' ✕'));
+  document.getElementById('cust-avatar').textContent = (code.replace(/[^A-Za-z0-9]/g, '') || 'C').charAt(0).toUpperCase();
+  var kvData = [
+    [t.kv.code, code],
+    [t.kv.tax, raw.taxid || '—'],
+    [t.kv.tier, t.kv.tierV],
+    [t.kv.owner, t.kv.ownerV],
+    [t.kv.since, new Date(2021, 3, 9).toLocaleDateString(t.dateFmt, { year: 'numeric', month: 'long', day: 'numeric' })]
+  ];
+  var kvEl = document.getElementById('cust-kv');
+  kvData.forEach(function (pair) {
+    var k = document.createElement('div'); k.className = 'k'; k.textContent = pair[0];
+    var v = document.createElement('div'); v.textContent = pair[1];
+    kvEl.appendChild(k); kvEl.appendChild(v);
+  });
+
+  // ---- Invoices ----
+  var fmtDate = function (y, m, d) { return new Date(y, m, d).toLocaleDateString(t.dateFmt, { day: 'numeric', month: 'short', year: 'numeric' }); };
+  var docs = [
+    ['INV-2026-0712', fmtDate(2026, 6, 12), '฿18,400', 'paid'],
+    ['INV-2026-0698', fmtDate(2026, 6, 3), '฿46,200', 'due'],
+    ['INV-2026-0651', fmtDate(2026, 5, 21), '฿9,750', 'paid'],
+    ['INV-2026-0602', fmtDate(2026, 5, 6), '฿120,000', 'paid']
+  ];
+  var dbody = document.getElementById('doc-rows');
+  docs.forEach(function (d) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="mono">' + d[0] + '</td><td>' + d[1] + '</td><td>' + d[2] + '</td>' +
+      '<td><span class="pill ' + d[3] + '">' + (d[3] === 'paid' ? t.paid : t.due) + '</span></td>';
+    dbody.appendChild(tr);
+  });
+
+  // ---- Try-it buttons: reload with different theme/lang, keep legacy params ----
+  var scenarios = [
+    { label: '☀️ theme=light & lang=en', theme: 'light', lang: 'en' },
+    { label: '🌙 theme=dark & lang=en', theme: 'dark', lang: 'en' },
+    { label: '☀️ theme=light & lang=th', theme: 'light', lang: 'th' },
+    { label: '🌙 theme=dark & lang=th', theme: 'dark', lang: 'th' },
+    { label: '⚠️ theme=blue & lang=jp (invalid)', theme: 'blue', lang: 'jp' },
+    { label: '∅ no theme/lang (legacy link)', theme: null, lang: null }
+  ];
+  var btns = document.getElementById('try-btns');
+  scenarios.forEach(function (s) {
+    var b = document.createElement('button');
+    b.textContent = s.label;
+    b.onclick = function () {
+      var p = new URLSearchParams();
+      p.set('CustomerCode', raw.customercode || 'CCT-10248');
+      p.set('token', raw.token || 'eyJhbGciOiJIUzI1NiJ9.demo-token-a8f3');
+      p.set('taxId', raw.taxid || '0105561071234');
+      if (s.theme !== null) p.set('theme', s.theme);
+      if (s.lang !== null) p.set('lang', s.lang);
+      location.search = '?' + p.toString();
+    };
+    btns.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>
